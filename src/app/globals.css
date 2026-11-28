@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/*
+  Typeface: Akzidenz-Grotesk is a commercial font (Berthold), so it can't be
+  bundled for free. The stack below uses it if it's installed on the visitor's
+  machine, otherwise falls back to the closest system grotesques (Helvetica
+  Neue on Apple devices, Arial elsewhere). Once you license the webfont, see
+  README → "Using licensed Akzidenz-Grotesk".
+*/
+@theme {
+  --font-sans:
+    var(--font-akzidenz, "Akzidenz-Grotesk Pro"), "Akzidenz-Grotesk Pro", "Akzidenz-Grotesk",
+    "AkzidenzGroteskPro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --color-background: #ffffff;
+  --color-foreground: #000000;
+  --color-muted: #000000a0;
+}
+
+html {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: #000;
+  color: #fff;
+}
