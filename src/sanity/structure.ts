@@ -6,6 +6,7 @@ export const structure: StructureResolver = (S) =>
     .title("Content")
     .items([
       S.documentTypeListItem("artwork").title("Artworks"),
+      S.documentTypeListItem("fridgeEntry").title("Fridge archive"),
       S.divider(),
       S.listItem()
         .title("Site settings")

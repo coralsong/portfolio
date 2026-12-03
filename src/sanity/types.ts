@@ -15,12 +15,14 @@ export type ArtworkSummary = {
   slug: string;
   year?: number;
   image?: SanityImage;
+  fridgeItem?: "yogurt" | "icecream";
 };
 
 export type Artwork = ArtworkSummary & {
   medium?: string;
   dimensions?: string;
   description?: string;
+  pages?: SanityImage[];
 };
 
 export type Settings = {
@@ -28,4 +30,11 @@ export type Settings = {
   about?: string;
   email?: string;
   links?: { label: string; url: string }[];
+};
+
+export type FridgeEntry = {
+  _id: string;
+  date: string;
+  note?: string;
+  photos: SanityImage[];
 };

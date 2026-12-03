@@ -11,7 +11,7 @@ export default defineConfig({
   basePath: "/studio",
   projectId,
   dataset,
-  title: "Portfolio",
+  title: "Coral Song",
   schema: {
     types: schemaTypes,
     // Hide "settings" from the "create new" menu; it's a single document.

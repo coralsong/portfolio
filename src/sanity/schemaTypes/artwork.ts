@@ -1,4 +1,5 @@
 import { defineField, defineType } from "sanity";
+import { PagesInput } from "../components/PagesInput";
 
 export const artwork = defineType({
   name: "artwork",
@@ -16,8 +17,13 @@ export const artwork = defineType({
     defineField({
       name: "image",
       type: "image",
+      description: "Main image. Optional for books: the first page is used instead.",
       options: { hotspot: true },
-      validation: (r) => r.required(),
+      validation: (r) =>
+        r.custom((value, ctx) => {
+          const pages = (ctx.document as { pages?: unknown[] } | undefined)?.pages;
+          return value || (pages && pages.length > 0) ? true : "Add an image, or pages for a book.";
+        }),
       fields: [
         defineField({
           name: "alt",
@@ -27,10 +33,35 @@ export const artwork = defineType({
         }),
       ],
     }),
+    defineField({
+      name: "pages",
+      title: "Book pages",
+      type: "array",
+      description:
+        "For books: use Upload pages (select every page image at once) or Upload PDF. First page = cover. Single pages are " +
+        "shown as spreads like a printed book; images that are already spreads (wider than tall) are split automatically.",
+      of: [{ type: "image" }],
+      options: { layout: "grid" },
+      components: { input: PagesInput },
+    }),
     defineField({ name: "year", type: "number" }),
     defineField({ name: "medium", type: "string", description: "e.g. Oil on canvas" }),
     defineField({ name: "dimensions", type: "string", description: "e.g. 60 × 80 cm" }),
     defineField({ name: "description", type: "text", rows: 5 }),
+    defineField({
+      name: "fridgeItem",
+      title: "Fridge item",
+      type: "string",
+      description: "What this artwork appears as in the fridge.",
+      options: {
+        list: [
+          { title: "Yogurt (top shelf)", value: "yogurt" },
+          { title: "Ice cream (freezer)", value: "icecream" },
+        ],
+        layout: "radio",
+      },
+      initialValue: "yogurt",
+    }),
     defineField({
       name: "order",
       type: "number",

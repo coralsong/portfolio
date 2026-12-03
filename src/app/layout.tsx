@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Portfolio", template: "%s — Portfolio" },
+  title: { default: "Coral Song", template: "%s — Coral Song" },
   description: "Selected artworks.",
 };
 

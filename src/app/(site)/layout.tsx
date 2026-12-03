@@ -15,7 +15,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     <div className="flex min-h-dvh flex-col px-4 text-sm leading-snug md:px-6">
       <header className="flex items-baseline justify-between py-4 md:py-6">
         <Link href="/" className="font-medium">
-          {name || "Your Name"}
+          {name || "Coral Song"}
         </Link>
         <nav className="flex gap-4">
           <Link href="/" className="hover:underline underline-offset-2">Work</Link>
@@ -23,7 +23,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         </nav>
       </header>
       <main className="flex-1">{children}</main>
-      <footer className="py-6 text-muted">© {name || "Your Name"}</footer>
+      <footer className="py-6 text-muted">© {name || "Coral Song"}</footer>
     </div>
   );
 }

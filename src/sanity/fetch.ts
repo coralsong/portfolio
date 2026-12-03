@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { client } from "./client";
-import { artworkQuery, artworkSlugsQuery, artworksQuery, settingsQuery } from "./queries";
-import type { Artwork, ArtworkSummary, Settings } from "./types";
+import { artworkQuery, artworkSlugsQuery, artworksQuery, fridgeEntriesQuery, settingsQuery } from "./queries";
+import type { Artwork, ArtworkSummary, FridgeEntry, Settings } from "./types";
 
 // Cached on the server and refreshed in the background about once a minute,
 // so new uploads in the Studio appear on the live site shortly after publishing.
@@ -27,4 +27,8 @@ export async function getArtworkSlugs() {
 
 export async function getSettings() {
   return (await sanityFetch<Settings | null>(settingsQuery)) ?? {};
+}
+
+export async function getFridgeEntries() {
+  return (await sanityFetch<FridgeEntry[]>(fridgeEntriesQuery)) ?? [];
 }
