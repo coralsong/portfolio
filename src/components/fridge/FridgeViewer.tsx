@@ -14,11 +14,9 @@ import { buildYogurts } from "./yogurts";
 import { buildIceCream } from "./iceCream";
 import { buildCans, buildKimchi, buildPitcher, shelfPlacements } from "./groceries";
 import { FREEZER } from "./buildFridge";
-import type { FridgeItem } from "./items";
+import { ofKind, type FridgeItem } from "./items";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-
-type Api = { toggle: () => void; setAuto: (on: boolean) => void };
 
 /** Product-photography style environment: grey sweep plus a few big softboxes. */
 function studioEnvironment(renderer: THREE.WebGLRenderer) {
@@ -104,8 +102,6 @@ export default function FridgeViewer({ items, name }: { items: FridgeItem[]; nam
   useEffect(() => {
     routerRef.current = router;
   }, [router]);
-  const api = useRef<Api | null>(null);
-  const [auto, setAuto] = useState(true);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -211,12 +207,18 @@ export default function FridgeViewer({ items, name }: { items: FridgeItem[]; nam
     const drawer = fridge.crisper;
 
     // Items in the fridge (they ride along with the door/drawer they sit in)
+    // Every food is one artwork (or a "coming soon" slot): clicking it opens its page.
+    // tag() marks a model's meshes with its item so a click/hover finds it.
+    const all = itemsRef.current;
+    const tag = (obj: THREE.Object3D, item: FridgeItem | undefined) => {
+      if (item) obj.traverse((o) => (o.userData.item = item));
+    };
     const milk = buildMilk();
     fridge.mounts.rightDoorBin.add(milk.group);
-    milk.group.traverse((o) => (o.userData.door = "fridge")); // clicking the milk works the door
+    tag(milk.group, ofKind(all, "milk")[0]);
 
-    // Yogurt cups on the top shelf: one per artwork; clicking one opens its page
-    const yogurts = buildYogurts(itemsRef.current.filter((i) => i.kind !== "icecream"));
+    // Yogurt cups stacked on the shelf
+    const yogurts = buildYogurts(ofKind(all, "yogurt"));
     fridge.mounts.topShelf.add(yogurts.group);
 
     // Ice cream pint in the freezer, left of centre (room for more next to it), turned a
@@ -230,11 +232,14 @@ export default function FridgeViewer({ items, name }: { items: FridgeItem[]; nam
     pitcher.group.position.set(place.pitcher.x, place.pitcher.y, place.pitcher.z);
     pitcher.group.rotation.y = place.pitcher.ry;
     fridge.mounts.topShelf.add(kimchi.group, pitcher.group);
+    tag(kimchi.group, ofKind(all, "kimchi")[0]);
+    tag(pitcher.group, ofKind(all, "pitcher")[0]);
     const cans = buildCans(["rootbeer", "rootbeer", "grape", "grape"]);
     fridge.mounts.canRack.add(cans.group);
-    cans.group.traverse((o) => (o.userData.door = "fridge")); // clicking a can works the door
+    const canItems = [...ofKind(all, "rootbeer"), ...ofKind(all, "grape")];
+    cans.group.children.forEach((can, i) => tag(can, canItems[i])); // same order as buildCans
 
-    const iceItem = itemsRef.current.find((i) => i.kind === "icecream");
+    const iceItem = ofKind(all, "icecream")[0];
     const iceCream = iceItem ? buildIceCream(iceItem) : null;
     if (iceCream) {
       iceCream.group.position.set(-0.085, FREEZER.floorY, FREEZER.front - 0.06);
@@ -298,7 +303,6 @@ export default function FridgeViewer({ items, name }: { items: FridgeItem[]; nam
     let autoplay = !startOpen;
     if (startOpen) {
       doors.forEach((d) => (d.target = d.angle = d.max));
-      queueMicrotask(() => setAuto(false));
       if (new URLSearchParams(window.location.search).has("drawer")) drawer.target = drawer.slide = drawer.max;
     }
     let cycle = 0;
@@ -310,19 +314,6 @@ export default function FridgeViewer({ items, name }: { items: FridgeItem[]; nam
       [4.9, fridge.doors.fridge, false],
     ];
     const setDoor = (d: Door, open: boolean) => (d.target = open ? d.max : 0);
-
-    api.current = {
-      toggle() {
-        autoplay = false;
-        const open = doors.some((d) => d.target > 0);
-        setDoor(fridge.doors.fridge, !open);
-        setTimeout(() => setDoor(fridge.doors.freezer, !open), open ? 0 : 350);
-      },
-      setAuto(on) {
-        autoplay = on;
-        cycle = 0;
-      },
-    };
 
     // click a door to open/close it; drag (or click) the crisper drawer to slide it
     const raycaster = new THREE.Raycaster();
@@ -361,7 +352,6 @@ export default function FridgeViewer({ items, name }: { items: FridgeItem[]; nam
         renderer.domElement.setPointerCapture(e.pointerId);
         renderer.domElement.style.cursor = "grabbing";
         autoplay = false;
-        setAuto(false);
       }
     };
     const onUp = (e: PointerEvent) => {
@@ -384,7 +374,6 @@ export default function FridgeViewer({ items, name }: { items: FridgeItem[]; nam
       const d = fridge.doors[hit.door];
       setDoor(d, d.target === 0);
       autoplay = false;
-      setAuto(false);
     };
     const onMove = (e: PointerEvent) => {
       if (drag) {
@@ -532,32 +521,12 @@ export default function FridgeViewer({ items, name }: { items: FridgeItem[]; nam
           style={{ left: hover.x + 14, top: hover.y + 14 }}
         >
           <p className="font-medium">{hover.item.title}</p>
-          <p className="text-black/60">{hover.item.href ? hover.item.subtitle ?? "View artwork" : "Coming soon (add artworks in the Studio)"}</p>
+          <p className="text-black/60">{hover.item.subtitle ?? "View artwork"}</p>
         </div>
       )}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-start gap-2 p-4 sm:flex-row sm:items-end sm:justify-between md:p-6">
-        <div className="text-black/60">
-          <p className="mb-2">Open the fridge and click an item to see the artwork. Drag the crisper drawer to pull it out. Drag elsewhere to look around.</p>
-          <p>© {name}</p>
-        </div>
-        <div className="pointer-events-auto flex gap-4">
-          <button className="hover:underline underline-offset-2" onClick={() => {
-              setAuto(false);
-              api.current?.toggle();
-            }}>
-            Open / Close
-          </button>
-          <button
-            className="hover:underline underline-offset-2"
-            onClick={() => {
-              const next = !auto;
-              setAuto(next);
-              api.current?.setAuto(next);
-            }}
-          >
-            Auto: {auto ? "on" : "off"}
-          </button>
-        </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 p-4 text-black/60 md:p-6">
+        <p className="mb-2">Open the fridge and click an item to see the artwork.</p>
+        <p>© {name}</p>
       </div>
     </div>
   );

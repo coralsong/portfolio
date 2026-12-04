@@ -15,7 +15,7 @@ export type ArtworkSummary = {
   slug: string;
   year?: number;
   image?: SanityImage;
-  fridgeItem?: "yogurt" | "icecream";
+  fridgeItem?: string;
 };
 
 export type Artwork = ArtworkSummary & {

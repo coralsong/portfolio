@@ -1,5 +1,6 @@
 import { defineField, defineType } from "sanity";
 import { PagesInput } from "../components/PagesInput";
+import { FRIDGE_KINDS } from "../../components/fridge/items";
 
 export const artwork = defineType({
   name: "artwork",
@@ -54,10 +55,10 @@ export const artwork = defineType({
       type: "string",
       description: "What this artwork appears as in the fridge.",
       options: {
-        list: [
-          { title: "Yogurt (top shelf)", value: "yogurt" },
-          { title: "Ice cream (freezer)", value: "icecream" },
-        ],
+        list: Object.entries(FRIDGE_KINDS).map(([value, k]) => ({
+          title: `${k.name} (${k.where}${k.slots > 1 ? `, up to ${k.slots}` : ""})`,
+          value,
+        })),
         layout: "radio",
       },
       initialValue: "yogurt",
