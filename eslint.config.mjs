@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Standalone static sites served as-is (e.g. public/matter/).
+    "public/**",
   ]),
 ]);
 
