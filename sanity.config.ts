@@ -7,9 +7,15 @@ import { apiVersion, dataset, projectId } from "./src/sanity/env";
 import { schemaTypes } from "./src/sanity/schemaTypes";
 import { structure } from "./src/sanity/structure";
 
+// The Studio runs in two places: embedded in the Next.js site at /studio, and
+// hosted by Sanity at coralsong.sanity.studio (`npx sanity deploy`). The hosted
+// build can't read NEXT_PUBLIC_* env vars, so it falls back to these values.
+// The project ID is public, not a secret.
+const isEmbedded = Boolean(process.env.NEXT_PUBLIC_SANITY_PROJECT_ID);
+
 export default defineConfig({
-  basePath: "/studio",
-  projectId,
+  basePath: isEmbedded ? "/studio" : "/",
+  projectId: projectId || "vdj59ofu",
   dataset,
   title: "Coral Song",
   schema: {

@@ -25,6 +25,8 @@ export const FRIDGE_KINDS = {
   rootbeer: { name: "Root beer", where: "door can rack, bottom", slots: 2, min: 2 },
   grape: { name: "Grape soda", where: "door can rack, top", slots: 2, min: 2 },
   icecream: { name: "Ice cream", where: "freezer", slots: 1, min: 1 },
+  acai: { name: "Açaí bowl", where: "freezer, next to the ice cream", slots: 1, min: 1 },
+  chicken: { name: "Chicken meals", where: "freezer, stack at the back right", slots: 1, min: 1 },
 } as const;
 
 export type FridgeKind = keyof typeof FRIDGE_KINDS;

@@ -10,12 +10,12 @@ import { YOGURT_COLUMN } from "./yogurts";
   Units: metres. Each builder returns a group whose origin is the centre of its base.
 */
 
-const SANS = `"Akzidenz-Grotesk Pro", "Akzidenz-Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif`;
+export const SANS = `"Akzidenz-Grotesk Pro", "Akzidenz-Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif`;
 const SERIF = `Georgia, "Times New Roman", serif`;
 
-type Built = { group: THREE.Group; dispose: () => void };
+export type Built = { group: THREE.Group; dispose: () => void };
 
-function tracker() {
+export function tracker() {
   const disposables: { dispose: () => void }[] = [];
   return {
     keep<T extends { dispose: () => void }>(x: T) {
@@ -28,7 +28,7 @@ function tracker() {
   };
 }
 
-function mesh(parent: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, shadow = true) {
+export function mesh(parent: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, shadow = true) {
   const m = new THREE.Mesh(geo, mat);
   m.castShadow = shadow;
   m.receiveShadow = true;
@@ -36,7 +36,7 @@ function mesh(parent: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Mate
   return m;
 }
 
-function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
+export function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
@@ -48,7 +48,7 @@ function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => 
 }
 
 /** Point on a superellipse ("squircle") of half-sizes a × b. */
-function squircle(t: number, a: number, b: number, n: number): [number, number] {
+export function squircle(t: number, a: number, b: number, n: number): [number, number] {
   const c = Math.cos(t), s = Math.sin(t);
   return [a * Math.sign(c) * Math.abs(c) ** (2 / n), b * Math.sign(s) * Math.abs(s) ** (2 / n)];
 }
@@ -56,7 +56,7 @@ function squircle(t: number, a: number, b: number, n: number): [number, number] 
 type Section = { y: number; a: number; b: number; n: number; ox?: number };
 
 /** Lofts superellipse cross-sections into a tube; optionally closes the bottom and/or top. */
-function loft(sections: Section[], { seg = 72, bottom = false, top = false } = {}) {
+export function loft(sections: Section[], { seg = 72, bottom = false, top = false } = {}) {
   const pos: number[] = [];
   const uv: number[] = [];
   const idx: number[] = [];

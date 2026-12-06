@@ -13,7 +13,7 @@ import { buildMilk } from "./milk";
 import { buildYogurts } from "./yogurts";
 import { buildIceCream } from "./iceCream";
 import { buildCans, buildKimchi, buildPitcher, shelfPlacements } from "./groceries";
-import { FREEZER } from "./buildFridge";
+import { buildAcai, buildMealStack, freezerPlacements } from "./freezerFoods";
 import { ofKind, type FridgeItem } from "./items";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -239,13 +239,22 @@ export default function FridgeViewer({ items, name }: { items: FridgeItem[]; nam
     const canItems = [...ofKind(all, "rootbeer"), ...ofKind(all, "grape")];
     cans.group.children.forEach((can, i) => tag(can, canItems[i])); // same order as buildCans
 
+    // Freezer: ice cream pint, açaí bowl beside it, stack of meal trays at the back right
+    const fz = freezerPlacements();
+    const putInFreezer = (g: THREE.Object3D, p: { x: number; z: number; ry: number }) => {
+      g.position.set(p.x, fz.y, p.z);
+      g.rotation.y = p.ry;
+      fridge.mounts.topShelf.add(g);
+    };
     const iceItem = ofKind(all, "icecream")[0];
     const iceCream = iceItem ? buildIceCream(iceItem) : null;
-    if (iceCream) {
-      iceCream.group.position.set(-0.085, FREEZER.floorY, FREEZER.front - 0.06);
-      iceCream.group.rotation.y = -0.35;
-      fridge.mounts.topShelf.add(iceCream.group);
-    }
+    if (iceCream) putInFreezer(iceCream.group, fz.iceCream);
+    const acaiItem = ofKind(all, "acai")[0];
+    const acai = acaiItem ? buildAcai(acaiItem) : null;
+    if (acai) putInFreezer(acai.group, fz.acai);
+    const mealItem = ofKind(all, "chicken")[0];
+    const meals = mealItem ? buildMealStack(mealItem, 3) : null;
+    if (meals) putInFreezer(meals.group, fz.meals);
 
     // Empty grocery bags on the right of the fridge (placeholders for future projects)
     const bags = buildGroceryBags();
@@ -479,6 +488,8 @@ export default function FridgeViewer({ items, name }: { items: FridgeItem[]; nam
       milk.dispose();
       yogurts.dispose();
       iceCream?.dispose();
+      acai?.dispose();
+      meals?.dispose();
       kimchi.dispose();
       pitcher.dispose();
       cans.dispose();
