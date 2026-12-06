@@ -18,7 +18,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           {name || "Coral Song"}
         </Link>
         <nav className="flex gap-4">
-          <Link href="/" className="hover:underline underline-offset-2">Work</Link>
+          <Link href="/work" className="hover:underline underline-offset-2">Work</Link>
           <Link href="/about" className="hover:underline underline-offset-2">About</Link>
         </nav>
       </header>

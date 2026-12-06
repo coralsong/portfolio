@@ -510,7 +510,7 @@ export default function FridgeViewer({ items, name }: { items: FridgeItem[]; nam
           {name}
         </Link>
         <nav className="pointer-events-auto flex gap-4">
-          <Link href="/" className="hover:underline underline-offset-2">Work</Link>
+          <Link href="/work" className="hover:underline underline-offset-2">Work</Link>
           <Link href="/about" className="hover:underline underline-offset-2">About</Link>
           <Link href="/fridge/archive" className="hover:underline underline-offset-2">Archive</Link>
         </nav>

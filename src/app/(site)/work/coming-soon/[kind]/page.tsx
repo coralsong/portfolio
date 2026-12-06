@@ -23,7 +23,7 @@ export default async function ComingSoonPage({ params }: PageProps<"/work/coming
       <h1 className="font-medium">Untitled</h1>
       <p className="text-muted">{FRIDGE_KINDS[kind].name}</p>
       <p className="mt-4">Coming soon.</p>
-      <Link href="/fridge" className="mt-8 inline-block hover:underline underline-offset-2">
+      <Link href="/" className="mt-8 inline-block hover:underline underline-offset-2">
         ← Back to the fridge
       </Link>
     </article>

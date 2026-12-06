@@ -1,11 +1,9 @@
-import type { Metadata } from "next";
 import FridgeViewer from "@/components/fridge/FridgeViewer";
 import { FRIDGE_KINDS, isFridgeKind, placeholderItems, type FridgeItem, type FridgeKind } from "@/components/fridge/items";
 import { getArtworks, getSettings } from "@/sanity/fetch";
 
-export const metadata: Metadata = { title: "Fridge" };
-
-export default async function FridgePage() {
+// Home page: the fridge is the portfolio's navigation.
+export default async function Home() {
   // Every artwork in the Studio becomes one item in the fridge, linking to its page.
   // Its "Fridge item" field picks what it appears as (yogurt by default).
   const [artworks, settings] = await Promise.all([getArtworks(), getSettings()]);

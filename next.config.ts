@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
   },
   redirects() {
     return [
+      // the fridge used to live at /fridge; it is the home page now
+      { source: "/fridge", destination: "/", permanent: true },
       { source: "/matter", destination: "/matter-out-of-place", permanent: false },
       { source: "/matter/games.html", destination: "/matter-out-of-place-games", permanent: false },
       { source: "/matter/:path*", destination: "/matter-out-of-place/:path*", permanent: false },

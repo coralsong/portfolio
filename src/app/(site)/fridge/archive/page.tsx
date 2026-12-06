@@ -23,7 +23,7 @@ export default async function FridgeArchivePage() {
     <div className="pt-8 md:pt-16">
       <div className="mb-10 flex items-baseline justify-between gap-4">
         <h1 className="font-medium">Fridge archive</h1>
-        <Link href="/fridge" className="hover:underline underline-offset-2">
+        <Link href="/" className="hover:underline underline-offset-2">
           ← Fridge
         </Link>
       </div>

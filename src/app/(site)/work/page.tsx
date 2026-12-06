@@ -3,7 +3,9 @@ import { ArtworkImage } from "@/components/ArtworkImage";
 import { getArtworks } from "@/sanity/fetch";
 import { isSanityConfigured } from "@/sanity/env";
 
-export default async function Home() {
+export const metadata = { title: "Work" };
+
+export default async function WorkPage() {
   const artworks = await getArtworks();
 
   if (artworks.length === 0) {
