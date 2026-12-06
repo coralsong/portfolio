@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Standalone static sites served as-is (e.g. public/matter/).
     "public/**",
+    // Sanity Studio build output (`npx sanity build` / `deploy`).
+    "dist/**",
   ]),
 ]);
 

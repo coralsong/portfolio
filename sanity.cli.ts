@@ -7,5 +7,5 @@ export default defineCliConfig({
   },
   // Hosted Studio: https://coralsong.sanity.studio
   studioHost: "coralsong",
-  deployment: { autoUpdates: true },
+  deployment: { appId: "g489tq7seob1ozsyfnkclqin", autoUpdates: true },
 });
