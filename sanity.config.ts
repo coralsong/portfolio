@@ -4,6 +4,7 @@ import { visionTool } from "@sanity/vision";
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 import { apiVersion, dataset, projectId } from "./src/sanity/env";
+import { FRIDGE_KINDS } from "./src/components/fridge/items";
 import { schemaTypes } from "./src/sanity/schemaTypes";
 import { structure } from "./src/sanity/structure";
 
@@ -21,9 +22,21 @@ export default defineConfig({
   schema: {
     types: schemaTypes,
     // Hide "settings" from the "create new" menu; it's a single document.
-    templates: (templates) => templates.filter((t) => t.schemaType !== "settings"),
+    templates: (templates) => [
+      ...templates.filter((t) => t.schemaType !== "settings"),
+      // "New artwork" inside a Fridge items list starts with that food already picked
+      ...Object.entries(FRIDGE_KINDS).map(([kind, k]) => ({
+        id: `artwork-as-${kind}`,
+        title: `Artwork (${k.name})`,
+        schemaType: "artwork",
+        value: { fridgeItem: kind },
+      })),
+    ],
   },
   document: {
+    // keep the global "create new" menu to one plain "Artwork" entry
+    newDocumentOptions: (prev, { creationContext }) =>
+      creationContext.type === "global" ? prev.filter((t) => !t.templateId.startsWith("artwork-as-")) : prev,
     actions: (actions, { schemaType }) =>
       schemaType === "settings"
         ? actions.filter(({ action }) => action !== "duplicate" && action !== "delete")
