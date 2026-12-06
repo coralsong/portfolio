@@ -109,7 +109,7 @@ export default function FridgeViewer({ items, name }: { items: FridgeItem[]; nam
     const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
     // Two quality levels: while anything moves (orbit, zoom, doors) we draw a cheaper frame,
     // and once it all settles we draw one full-quality frame. On an M1 Retina screen the full
-    // frame costs ~70ms (mostly 4x MSAA + ambient occlusion at 2x), the motion frame ~12ms.
+    // frame costs ~70ms (mostly 4x MSAA + ambient occlusion at 2x); the motion frame is far cheaper.
     const STILL_DPR = Math.min(Math.max(1, window.devicePixelRatio), 2);
     // motion resolution; stepped down automatically if the GPU still can't keep up
     const MOTION_DPR = [1.5, 1.25, 1].filter((s) => s <= STILL_DPR);
@@ -254,18 +254,16 @@ export default function FridgeViewer({ items, name }: { items: FridgeItem[]; nam
 
     // Post-processing: scene render → ambient occlusion → tone mapping
     const makeComposer = (motion: boolean) => {
-      // the still frame gets MSAA; the motion frame skips it and does AO at half resolution
+      // The still frame gets MSAA; the motion frame skips it. Both use the same AO settings at
+      // full resolution: AO's noise pattern is fixed to the screen, so a half-res / low-sample
+      // AO visibly crawls and flickers as the fridge turns underneath it.
       const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: motion ? 0 : 4 });
       const composer = new EffectComposer(renderer, target);
       composer.addPass(new RenderPass(scene, camera));
       const gtao = new GTAOPass(scene, camera, 1, 1);
-      gtao.updateGtaoMaterial({ radius: 0.22, distanceExponent: 1.3, thickness: 1, scale: 1.2, samples: motion ? 8 : 16 });
-      gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 8, rings: motion ? 2 : 3, samples: motion ? 8 : 24 });
+      gtao.updateGtaoMaterial({ radius: 0.22, distanceExponent: 1.3, thickness: 1, scale: 1.2, samples: 16 });
+      gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 8, rings: 3, samples: 24 });
       gtao.blendIntensity = 0.85;
-      if (motion) {
-        const setSize = gtao.setSize.bind(gtao);
-        gtao.setSize = (w: number, h: number) => setSize(Math.round(w / 2), Math.round(h / 2));
-      }
       composer.addPass(gtao);
       composer.addPass(new OutputPass());
       return { composer, gtao, target };
