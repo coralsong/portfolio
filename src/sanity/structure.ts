@@ -1,10 +1,10 @@
 import type { StructureResolver } from "sanity/structure";
-import { FRIDGE_KINDS, type FridgeKind } from "../components/fridge/items";
+import { FRIDGE_SPOTS } from "../components/fridge/items";
 import { apiVersion } from "./env";
 
-// "Fridge items" lists every food currently in the 3D fridge (from FRIDGE_KINDS, so it
-// stays in sync with the code). Opening one shows the artworks that appear as that food;
-// artworks with no choice set appear as yogurt, same as on the site.
+// "Fridge items" lists every single item in the 3D fridge (from FRIDGE_SPOTS, so it stays
+// in sync with the code): Yogurt 1, Yogurt 2, Kimchi, … Opening one shows the artwork that
+// is that item, or lets you create one for it.
 const fridgeItems = (S: Parameters<StructureResolver>[0]) =>
   S.listItem()
     .title("Fridge items")
@@ -13,18 +13,18 @@ const fridgeItems = (S: Parameters<StructureResolver>[0]) =>
       S.list()
         .title("Fridge items")
         .items(
-          (Object.entries(FRIDGE_KINDS) as [FridgeKind, (typeof FRIDGE_KINDS)[FridgeKind]][]).map(([kind, k]) =>
+          FRIDGE_SPOTS.map((spot) =>
             S.listItem()
-              .title(k.name)
-              .id(kind)
+              .title(spot.name)
+              .id(spot.id)
               .child(
                 S.documentList()
-                  .title(`${k.name} · ${k.where}${k.slots > 1 ? ` · up to ${k.slots}` : ""}`)
+                  .title(`${spot.name} · ${spot.where}`)
                   .schemaType("artwork")
                   .apiVersion(apiVersion)
-                  .filter('_type == "artwork" && coalesce(fridgeItem, "yogurt") == $kind')
-                  .params({ kind })
-                  .initialValueTemplates([S.initialValueTemplateItem(`artwork-as-${kind}`)]),
+                  .filter('_type == "artwork" && fridgeItem == $spot')
+                  .params({ spot: spot.id })
+                  .initialValueTemplates([S.initialValueTemplateItem(`artwork-as-${spot.id}`)]),
               ),
           ),
         ),

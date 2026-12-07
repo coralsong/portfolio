@@ -277,8 +277,8 @@ function sleeveTop(item: FridgeItem, accent: string, seed: number) {
   });
 }
 
-/** `count` meal trays stacked a little untidily. One artwork: the whole stack is one clickable item. */
-export function buildMealStack(item: FridgeItem, count = 3): Built {
+/** One meal tray per item, stacked a little untidily (first item at the bottom). Each tray is its own clickable item. */
+export function buildMealStack(items: FridgeItem[]): Built {
   const t = tracker();
   const group = new THREE.Group();
   const rand = seeded(17);
@@ -286,8 +286,6 @@ export function buildMealStack(item: FridgeItem, count = 3): Built {
   const black = t.keep(frost(new THREE.MeshPhysicalMaterial({ color: "#1b1b1c", roughness: 0.35, clearcoat: 0.4 })));
   const card = t.keep(frost(new THREE.MeshPhysicalMaterial({ color: "#f6f6f4", roughness: 0.6 })));
   const accents = ["#3f7d3a", "#c8312b"]; // green and red, like the two reference sleeves
-  const fronts = accents.map((a, i) => t.keep(frost(new THREE.MeshPhysicalMaterial({ map: t.keep(sleeveFront(item, a, 3 + i)), roughness: 0.55 }))));
-  const tops = accents.map((a, i) => t.keep(frost(new THREE.MeshPhysicalMaterial({ map: t.keep(sleeveTop(item, a, 3 + i)), roughness: 0.55 }))));
 
   // tray: tapered black tub with a flat flange round the top
   const tray = t.keep(
@@ -307,21 +305,23 @@ export function buildMealStack(item: FridgeItem, count = 3): Built {
   sleeve.translate(0, (TRAY.h + 0.003) / 2 - 0.0005, 0);
 
   let y = 0;
-  for (let i = 0; i < count; i++) {
-    const a = i % 2;
+  items.forEach((item, i) => {
+    const a = accents[i % 2]; // alternate the two sleeve colours
+    const front = t.keep(frost(new THREE.MeshPhysicalMaterial({ map: t.keep(sleeveFront(item, a, 3 + i)), roughness: 0.55 })));
+    const top = t.keep(frost(new THREE.MeshPhysicalMaterial({ map: t.keep(sleeveTop(item, a, 3 + i)), roughness: 0.55 })));
     const one = new THREE.Group();
     mesh(one, tray, black);
     // box faces: +x, −x, +y, −y, +z (front), −z
-    const s = new THREE.Mesh(sleeve, [black, black, tops[a], card, fronts[a], card]);
+    const s = new THREE.Mesh(sleeve, [black, black, top, card, front, card]);
     s.castShadow = s.receiveShadow = true;
     one.add(s);
     one.position.set((rand() - 0.5) * 0.008, y, (rand() - 0.5) * 0.006);
     one.rotation.y = (rand() - 0.5) * 0.06;
+    one.traverse((o) => (o.userData.item = item));
     group.add(one);
     y += TRAY.h + 0.0025;
-  }
+  });
 
-  group.traverse((o) => (o.userData.item = item));
   return { group, dispose: t.disposeAll };
 }
 

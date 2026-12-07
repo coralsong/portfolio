@@ -1,24 +1,37 @@
 import FridgeViewer from "@/components/fridge/FridgeViewer";
-import { FRIDGE_KINDS, isFridgeKind, placeholderItems, type FridgeItem, type FridgeKind } from "@/components/fridge/items";
+import { FRIDGE_SPOTS, isFridgeKind, placeholderItem, type FridgeItem } from "@/components/fridge/items";
 import { getArtworks, getSettings } from "@/sanity/fetch";
+import type { ArtworkSummary } from "@/sanity/types";
 
 // Home page: the fridge is the portfolio's navigation.
 export default async function Home() {
-  // Every artwork in the Studio becomes one item in the fridge, linking to its page.
-  // Its "Fridge item" field picks what it appears as (yogurt by default).
+  // Each item in the fridge is one spot ("yogurt-1", "chicken-3", …). An artwork takes the
+  // spot picked in its "Fridge item" field and the item links to its page; spots nobody has
+  // taken link to "coming soon". Artworks without a spot aren't in the fridge.
   const [artworks, settings] = await Promise.all([getArtworks(), getSettings()]);
-  const items: FridgeItem[] = artworks.map((a) => ({
-    id: a._id,
-    title: a.title,
-    subtitle: a.year ? String(a.year) : undefined,
-    href: `/work/${a.slug}`,
-    kind: a.fridgeItem && isFridgeKind(a.fridgeItem) ? a.fridgeItem : "yogurt",
-  }));
-  // every food is always there: slots without an artwork yet link to "coming soon"
-  for (const kind of Object.keys(FRIDGE_KINDS) as FridgeKind[]) {
-    const have = items.filter((i) => i.kind === kind).length;
-    items.push(...placeholderItems(FRIDGE_KINDS[kind].min - have, kind));
+  const taken = new Map<string, ArtworkSummary>();
+  const legacy: ArtworkSummary[] = []; // older values name just the food ("rootbeer")
+  for (const a of artworks) {
+    if (!a.fridgeItem) continue;
+    if (isFridgeKind(a.fridgeItem)) legacy.push(a);
+    else if (!taken.has(a.fridgeItem)) taken.set(a.fridgeItem, a); // first in display order wins
   }
+  for (const a of legacy) {
+    const free = FRIDGE_SPOTS.find((s) => s.kind === a.fridgeItem && !taken.has(s.id));
+    if (free) taken.set(free.id, a);
+  }
+
+  const items: FridgeItem[] = FRIDGE_SPOTS.map((spot) => {
+    const a = taken.get(spot.id);
+    if (!a) return placeholderItem(spot);
+    return {
+      id: a._id,
+      title: a.title,
+      subtitle: a.year ? String(a.year) : undefined,
+      href: `/work/${a.slug}`,
+      kind: spot.kind,
+    };
+  });
 
   return <FridgeViewer items={items} name={settings.name || "Coral Song"} />;
 }

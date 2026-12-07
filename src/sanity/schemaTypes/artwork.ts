@@ -1,6 +1,6 @@
 import { defineField, defineType } from "sanity";
 import { PagesInput } from "../components/PagesInput";
-import { FRIDGE_KINDS } from "../../components/fridge/items";
+import { FRIDGE_SPOTS } from "../../components/fridge/items";
 
 export const artwork = defineType({
   name: "artwork",
@@ -53,15 +53,24 @@ export const artwork = defineType({
       name: "fridgeItem",
       title: "Fridge item",
       type: "string",
-      description: "What this artwork appears as in the fridge.",
+      description: "Which item in the fridge this artwork is. Leave empty to keep it out of the fridge.",
       options: {
-        list: Object.entries(FRIDGE_KINDS).map(([value, k]) => ({
-          title: `${k.name} (${k.where}${k.slots > 1 ? `, up to ${k.slots}` : ""})`,
-          value,
-        })),
+        list: FRIDGE_SPOTS.map((s) => ({ title: `${s.name} (${s.where})`, value: s.id })),
         layout: "radio",
       },
-      initialValue: "yogurt",
+      // one artwork per item
+      validation: (r) =>
+        r.custom(async (value, ctx) => {
+          if (!value || !ctx.document) return true;
+          const id = ctx.document._id.replace(/^drafts\./, "");
+          const other = await ctx
+            .getClient({ apiVersion: "2026-11-01" })
+            .fetch<string | null>(
+              `*[_type == "artwork" && fridgeItem == $value && !(_id in [$id, "drafts." + $id])][0].title`,
+              { value, id },
+            );
+          return other ? `"${other}" is already this item. Pick another one.` : true;
+        }),
     }),
     defineField({
       name: "order",

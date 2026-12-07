@@ -4,7 +4,7 @@ import { visionTool } from "@sanity/vision";
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 import { apiVersion, dataset, projectId } from "./src/sanity/env";
-import { FRIDGE_KINDS } from "./src/components/fridge/items";
+import { FRIDGE_SPOTS } from "./src/components/fridge/items";
 import { schemaTypes } from "./src/sanity/schemaTypes";
 import { structure } from "./src/sanity/structure";
 
@@ -24,12 +24,12 @@ export default defineConfig({
     // Hide "settings" from the "create new" menu; it's a single document.
     templates: (templates) => [
       ...templates.filter((t) => t.schemaType !== "settings"),
-      // "New artwork" inside a Fridge items list starts with that food already picked
-      ...Object.entries(FRIDGE_KINDS).map(([kind, k]) => ({
-        id: `artwork-as-${kind}`,
-        title: `Artwork (${k.name})`,
+      // "New artwork" inside a Fridge items entry starts with that item already picked
+      ...FRIDGE_SPOTS.map((spot) => ({
+        id: `artwork-as-${spot.id}`,
+        title: `Artwork (${spot.name})`,
         schemaType: "artwork",
-        value: { fridgeItem: kind },
+        value: { fridgeItem: spot.id },
       })),
     ],
   },

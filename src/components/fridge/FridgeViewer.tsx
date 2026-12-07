@@ -252,8 +252,8 @@ export default function FridgeViewer({ items, name }: { items: FridgeItem[]; nam
     const acaiItem = ofKind(all, "acai")[0];
     const acai = acaiItem ? buildAcai(acaiItem) : null;
     if (acai) putInFreezer(acai.group, fz.acai);
-    const mealItem = ofKind(all, "chicken")[0];
-    const meals = mealItem ? buildMealStack(mealItem, 3) : null;
+    const mealItems = ofKind(all, "chicken"); // one tray each, first at the bottom
+    const meals = mealItems.length ? buildMealStack(mealItems) : null;
     if (meals) putInFreezer(meals.group, fz.meals);
 
     // Empty grocery bags on the right of the fridge (placeholders for future projects)
