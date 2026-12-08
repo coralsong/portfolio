@@ -30,3 +30,9 @@ export const fridgeEntriesQuery = defineQuery(`
     _id, date, note, "photos": photos[]{ ..., alt, asset->{ _id, url, metadata{ lqip, dimensions } } }
   }
 `);
+
+export const sandboxEntriesQuery = defineQuery(`
+  *[_type == "sandboxEntry" && defined(question)] | order(date desc, _createdAt desc) {
+    _id, question, date, notes
+  }
+`);

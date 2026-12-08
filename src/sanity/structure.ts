@@ -38,6 +38,7 @@ export const structure: StructureResolver = (S) =>
       S.documentTypeListItem("artwork").title("Artworks"),
       fridgeItems(S),
       S.documentTypeListItem("fridgeEntry").title("Fridge archive"),
+      S.documentTypeListItem("sandboxEntry").title("Sandbox"),
       S.divider(),
       S.listItem()
         .title("Site settings")

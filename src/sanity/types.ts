@@ -38,3 +38,10 @@ export type FridgeEntry = {
   note?: string;
   photos: SanityImage[];
 };
+
+export type SandboxEntry = {
+  _id: string;
+  question: string;
+  date: string;
+  notes?: string;
+};
