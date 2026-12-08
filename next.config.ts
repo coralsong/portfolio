@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+const PHOTOBOOTH = "https://great-great-grand-twin-photobooth.vercel.app";
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
@@ -10,6 +12,10 @@ const nextConfig: NextConfig = {
     return [
       { source: "/matter-out-of-place", destination: "/matter-out-of-place/index.html" },
       { source: "/matter-out-of-place-games", destination: "/matter-out-of-place/games.html" },
+      // The Great-Great-Grand Twin Photobooth is its own Vercel project (~/core3.3).
+      // It sets <base href="/photobooth/">, so it works here and on its vercel.app URL.
+      { source: "/photobooth", destination: `${PHOTOBOOTH}/photobooth/` },
+      { source: "/photobooth/:path*", destination: `${PHOTOBOOTH}/photobooth/:path*` },
     ];
   },
   redirects() {
